@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tippkollen</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101714;
+  color: #f1f5f2;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 25px 20px;
+  background: #18251e;
+  border-bottom: 1px solid #304438;
+}
+
+.logo {
+  color: #61d994;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+header p {
+  color: #9eafa4;
+  font-size: 13px;
+}
+
+main {
+  padding: 20px;
+  max-width: 800px;
+  margin: auto;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+button {
+  background: #26372d;
+  color: white;
+  border: 1px solid #405447;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button.active {
+  background: #61d994;
+  color: #102017;
+  font-weight: bold;
+}
+
+.info {
+  background: #1b2921;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.match {
+  background: #1b2921;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #304438;
+}
+
+.teams {
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.percentages {
+  display: flex;
+  gap: 8px;
+}
+
+.percent {
+  flex: 1;
+  background: #293a30;
+  padding: 10px 4px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.percent strong {
+  display: block;
+  color: #61d994;
+  font-size: 17px;
+  margin-top: 5px;
+}
+
+footer {
+  color: #809187;
+  font-size: 12px;
+  text-align: center;
+  padding: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">⚽ TIPPKOLLEN</div>
+  <p>Din dashboard för Stryktipset & Europatipset</p>
+</header>
+
+<main>
+
+  <h2>Matcher & statistik</h2>
+
+  <div class="tabs">
+    <button id="stryktipset" class="active"
+      onclick="changeGame('stryktipset')">
+      Stryktipset
+    </button>
+
+    <button id="europatipset"
+      onclick="changeGame('europatipset')">
+      Europatipset
+    </button>
+  </div>
+
+  <div class="info">
+    <strong id="gameTitle">Stryktipset</strong>
+    <p>13 matcher på kupongen</p>
+    <small>Exempeldata – ännu inte liveuppdaterad</small>
+  </div>
+
+  <div id="matches"></div>
+
+</main>
+
+<footer>
+  TIPPKOLLEN · Statistik och analys
+  <br><br>
+  Senast uppdaterad: <span id="updated"></span>
+</footer>
+
+<script>
+const stryktipset = [
+  ["Arsenal", "Chelsea", 55, 25, 20],
+  ["Liverpool", "Fulham", 72, 16, 12],
+  ["Newcastle", "Tottenham", 38, 27, 35],
+  ["Manchester City", "Everton", 68, 20, 12],
+  ["Aston Villa", "West Ham", 49, 28, 23]
+];
+
+const europatipset = [
+  ["Real Madrid", "Sevilla", 70, 18, 12],
+  ["Barcelona", "Valencia", 65, 22, 13],
+  ["Bayern München", "Dortmund", 58, 24, 18],
+  ["PSG", "Lyon", 73, 16, 11],
+  ["Inter", "Milan", 45, 28, 27]
+];
+
+function showMatches(matches) {
+  const container = document.getElementById("matches");
+
+  container.innerHTML = matches.map((match, index) => `
+    <div class="match">
+      <div class="teams">
+        ${index + 1}. ${match[0]} – ${match[1]}
+      </div>
+
+      <div class="percentages">
+        <div class="percent">
+          1
+          <strong>${match[2]}%</strong>
+        </div>
+
+        <div class="percent">
+          X
+          <strong>${match[3]}%</strong>
+        </div>
+
+        <div class="percent">
+          2
+          <strong>${match[4]}%</strong>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function changeGame(game) {
+  const isStryktipset = game === "stryktipset";
+
+  document.getElementById("stryktipset")
+    .classList.toggle("active", isStryktipset);
+
+  document.getElementById("europatipset")
+    .classList.toggle("active", !isStryktipset);
+
+  document.getElementById("gameTitle").textContent =
+    isStryktipset ? "Stryktipset" : "Europatipset";
+
+  showMatches(isStryktipset ? stryktipset : europatipset);
+}
+
+showMatches(stryktipset);
+
+document.getElementById("updated").textContent =
+  new Date().toLocaleString("sv-SE");
+</script>
+
+</body>
+</html>
