@@ -157,70 +157,99 @@ footer {
 </footer>
 
 <script>
-const stryktipset = [
-  ["Arsenal", "Chelsea", 55, 25, 20],
-  ["Liverpool", "Fulham", 72, 16, 12],
-  ["Newcastle", "Tottenham", 38, 27, 35],
-  ["Manchester City", "Everton", 68, 20, 12],
-  ["Aston Villa", "West Ham", 49, 28, 23]
-];
+const API_URL =
+  "https://api.spela.svenskaspel.se/draw/1/stryktipset/draws";
 
-const europatipset = [
-  ["Real Madrid", "Sevilla", 70, 18, 12],
-  ["Barcelona", "Valencia", 65, 22, 13],
-  ["Bayern München", "Dortmund", 58, 24, 18],
-  ["PSG", "Lyon", 73, 16, 11],
-  ["Inter", "Milan", 45, 28, 27]
-];
+const container = document.getElementById("matches");
 
-function showMatches(matches) {
-  const container = document.getElementById("matches");
+async function loadMatches() {
+  container.innerHTML = "<p>Hämtar matcher...</p>";
 
-  container.innerHTML = matches.map((match, index) => `
-    <div class="match">
-      <div class="teams">
-        ${index + 1}. ${match[0]} – ${match[1]}
-      </div>
+  try {
+    const response = await fetch(API_URL);
 
-      <div class="percentages">
-        <div class="percent">
-          1
-          <strong>${match[2]}%</strong>
+    if (!response.ok) {
+      throw new Error("API svarade med fel: " + response.status);
+    }
+
+    const data = await response.json();
+
+    const draws = data.draws || [];
+
+    if (draws.length === 0) {
+      container.innerHTML =
+        "<p>Ingen öppen Stryktipset-omgång just nu.</p>";
+      return;
+    }
+
+    const draw = draws[0];
+    const events = draw.drawEvents || [];
+
+    if (events.length === 0) {
+      container.innerHTML = "<p>Inga matcher hittades.</p>";
+      return;
+    }
+
+    container.innerHTML = events.map(event => {
+      const participants = event.match.participants || [];
+
+      const home = participants.find(
+        team => team.type === "home"
+      );
+
+      const away = participants.find(
+        team => team.type === "away"
+      );
+
+      const folk = event.svenskaFolket || {};
+
+      return `
+        <div class="match">
+          <div class="teams">
+            ${event.eventNumber}. 
+            ${home?.name || "Hemmalag"} –
+            ${away?.name || "Bortalag"}
+          </div>
+
+          <div class="percentages">
+            <div class="percent">
+              1
+              <strong>${folk.one ?? "-"}%</strong>
+            </div>
+
+            <div class="percent">
+              X
+              <strong>${folk.x ?? "-"}%</strong>
+            </div>
+
+            <div class="percent">
+              2
+              <strong>${folk.two ?? "-"}%</strong>
+            </div>
+          </div>
         </div>
+      `;
+    }).join("");
 
-        <div class="percent">
-          X
-          <strong>${match[3]}%</strong>
-        </div>
+    document.getElementById("gameTitle").textContent =
+      "Stryktipset – omgång " + draw.drawNumber;
 
-        <div class="percent">
-          2
-          <strong>${match[4]}%</strong>
-        </div>
-      </div>
-    </div>
-  `).join("");
+    document.getElementById("updated").textContent =
+      new Date().toLocaleTimeString("sv-SE");
+
+  } catch (error) {
+    console.error(error);
+
+    container.innerHTML = `
+      <p>Kunde inte hämta matcherna.</p>
+      <p>Kontrollera API-anslutningen och försök igen.</p>
+    `;
+  }
 }
 
-function changeGame(game) {
-  const isStryktipset = game === "stryktipset";
+loadMatches();
 
-  document.getElementById("stryktipset")
-    .classList.toggle("active", isStryktipset);
-
-  document.getElementById("europatipset")
-    .classList.toggle("active", !isStryktipset);
-
-  document.getElementById("gameTitle").textContent =
-    isStryktipset ? "Stryktipset" : "Europatipset";
-
-  showMatches(isStryktipset ? stryktipset : europatipset);
-}
-
-showMatches(stryktipset);
-
-document.getElementById("updated").textContent =
-  new Date().toLocaleString("sv-SE");
+setInterval(loadMatches, 60000);
 </script>
 
 </body>
